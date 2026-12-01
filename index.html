@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Handball Videoanalyse</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1f5;--panel:#fff;--ink:#16202c;--mute:#5d6b7c;--line:#d5dce5;--acc:#e8590c;--accink:#fff;--home:#1c5fd1;--away:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--panel:#1a222c;--ink:#e8edf3;--mute:#93a1b3;--line:#2c3744;--acc:#ff8a3d;--accink:#1a1209;--home:#6ea2ff;--away:#ff7b6e}}
+:root[data-theme="dark"]{--bg:#10161d;--panel:#1a222c;--ink:#e8edf3;--mute:#93a1b3;--line:#2c3744;--acc:#ff8a3d;--accink:#1a1209;--home:#6ea2ff;--away:#ff7b6e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:18px;margin:0;margin-right:auto;font-weight:700}
+main{display:grid;grid-template-columns:minmax(0,2.08fr) minmax(300px,1fr);gap:16px;padding:16px;max-width:1950px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 11px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+input[type=text],input[type=number],select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+.pick{display:inline-block;cursor:pointer}
+.pick input{position:absolute;opacity:0}
+#drop{display:grid;place-items:center;min-height:300px;border:2px dashed var(--line);border-radius:10px;color:var(--mute);text-align:center;padding:20px}
+#drop.over{border-color:var(--acc)}
+video{width:100%;max-height:80vh;background:#000;border-radius:8px;display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.mute{color:var(--mute);font-size:13px}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;min-width:5.5em}
+#strip{position:relative;height:22px;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+#strip i{position:absolute;top:2px;bottom:2px;width:5px;margin-left:-2px;border-radius:2px;background:var(--mute)}
+#strip i.H{background:var(--home)}#strip i.A{background:var(--away)}
+#head{position:absolute;top:0;bottom:0;width:2px;background:var(--acc)}
+.evbtn{padding:9px 12px;font-weight:600}
+.evbtn kbd{margin-left:6px;font:12px monospace;color:var(--mute)}
+.teams label{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:7px;padding:4px 8px;cursor:pointer}
+.teams label:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.teams input[type=text]{width:8em;border:0;background:transparent;padding:2px}
+.teams input[type=radio]{accent-color:var(--acc)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.H{background:var(--home)}.dot.A{background:var(--away)}
+#list{max-height:46vh;overflow:auto;margin-top:8px}
+.ev{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:8px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--line)}
+.ev .t{font-variant-numeric:tabular-nums;font-weight:700;background:none;border:0;color:var(--acc);padding:2px 4px}
+.x{background:none;border:0;color:var(--mute);padding:2px 6px}
+.ev.cur{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+h2{font-size:15px;margin:14px 0 4px}
+.chip{padding:6px 10px;font-weight:600}
+.psel{max-width:9em;padding:3px 4px;font-size:13px}
+.prow{display:grid;grid-template-columns:4.8em 1fr auto;gap:6px;margin-top:6px}
+.prow input{width:100%}
+textarea{width:100%;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;margin:6px 0}
+details{margin-top:8px}
+#pstats table{min-width:490px}
+.score{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.score .sv{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.4em;text-align:center}
+.score .sn{font-weight:600;font-size:16px}
+#msg{white-space:pre-line;border-left:3px solid var(--acc);padding:8px 12px;background:var(--bg);border-radius:6px;color:var(--ink);margin:0 0 10px;font-size:14px}
+#speeds{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:12px}
+.lead{display:inline-flex;gap:6px;align-items:center;margin-left:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Handball Videoanalyse</h1>
+  <label class="pick"><input type="file" id="file" accept="video/mp4,video/*"><button type="button" onclick="this.previousElementSibling.click()">Video öffnen</button></label>
+  <input type="text" id="url" placeholder="OneDrive-Link oder Video-URL einfügen" aria-label="Video-Link" style="flex:1;min-width:220px;max-width:420px"><button id="loadUrl">Link laden</button>
+  <button id="exCsv">CSV exportieren</button>
+  <button id="exJson">JSON sichern</button>
+  <label class="pick"><input type="file" id="imJson" accept=".json"><button type="button" onclick="this.previousElementSibling.click()">JSON laden</button></label>
+</header>
+
+<main>
+<div>
+  <section>
+    <p id="msg" class="mute" role="alert" hidden></p>
+    <div id="score" class="score" hidden>
+      <span class="dot H"></span><span class="sn" id="scH"></span>
+      <span class="sv" id="scv">0 : 0</span>
+      <span class="sn" id="scA"></span><span class="dot A"></span>
+    </div>
+    <div id="drop">Mp4-Datei hierher ziehen oder oben „Video öffnen“ wählen.<br>Die Datei bleibt auf deinem Rechner.</div>
+    <video id="v" controls playsinline hidden></video>
+    <div id="strip" hidden title="Klick springt zur Stelle"><div id="head"></div></div>
+    <div class="row">
+      <span id="clock">0:00.0</span>
+      <button data-s="-3">−3 s</button><button data-f="-1">◀ Bild</button><button id="pp">Play / Pause</button><button data-f="1">Bild ▶</button><button data-s="3">+3 s</button><span id="speeds"><span class="mute">Tempo</span></span><span class="mute lead">Vorlauf beim Anspringen (s) <input type="number" id="lead" value="3" min="0" max="30" style="width:4.5em"></span>
+    </div>
+  </section>
+
+  <section style="margin-top:16px">
+    <div class="row teams" style="margin-top:0">
+      <label><input type="radio" name="team" value="H" checked><span class="dot H"></span><input type="text" id="nH" value="Heim" aria-label="Name Heimteam"></label>
+      <label><input type="radio" name="team" value="A"><span class="dot A"></span><input type="text" id="nA" value="Gegner" aria-label="Name Gegner"></label>
+      <span class="mute">Taste 1 / 2 wechselt das Team</span>
+    </div>
+    <div class="row" id="chips" role="group" aria-label="Spieler auswählen"></div>
+    <div class="row"><label class="mute"><input type="checkbox" id="keepSel"> Spieler nach dem Ereignis ausgewählt lassen</label></div>
+    <div class="row" id="evbtns"></div>
+    <div class="row"><input type="text" id="note" placeholder="Notiz zum nächsten Ereignis (Taste N)" style="flex:1;min-width:200px"></div>
+  </section>
+</div>
+
+<aside>
+  <section>
+    <div class="row" style="margin-top:0">
+      <select id="fType" aria-label="Filter Ereignis"></select>
+      <select id="fTeam" aria-label="Filter Team"><option value="">Beide Teams</option><option value="H">Heim</option><option value="A">Gegner</option></select>
+      <select id="fPlayer" aria-label="Filter Spieler"></select>
+      <span class="mute" id="count"></span>
+    </div>
+    <div id="list"></div>
+  </section>
+  <section style="margin-top:16px">
+    <strong>Statistik</strong>
+    <table id="stats"></table>
+    <h2>Pro Spieler</h2>
+    <div id="pstats" style="overflow-x:auto"></div>
+  </section>
+
+  <section style="margin-top:16px">
+    <strong>Spielerpool</strong>
+    <div class="row" id="poolTabs"></div>
+    <div class="row">
+      <input type="number" id="pNr" placeholder="Nr" min="0" max="99" style="width:4.8em" aria-label="Spielernummer">
+      <input type="text" id="pName" placeholder="Name" style="flex:1;min-width:120px" aria-label="Spielername">
+      <button id="pAdd">Hinzufügen</button>
+    </div>
+    <details>
+      <summary class="mute">Mehrere Spieler auf einmal einfügen</summary>
+      <textarea id="pBulk" rows="5" placeholder="Eine Zeile pro Spieler, z. B.&#10;7 Max Müller&#10;10 Jonas Weber"></textarea>
+      <button id="pBulkAdd">Einfügen</button>
+    </details>
+    <div id="pList"></div>
+    <div class="row">
+      <button id="pExp">Pool sichern</button>
+      <label class="pick"><input type="file" id="pImp" accept=".json"><button type="button" onclick="this.previousElementSibling.click()">Pool laden</button></label>
+    </div>
+  </section>
+</aside>
+</main>
+
+<script>
+const TYPES=[["tor","Tor","t"],["wurf","Fehlwurf","f"],["parade","Parade","p"],["ballverlust","Ballverlust","b"],["siebenm","7-Meter","s"],["zeit","2 Minuten","z"],["auszeit","Auszeit","o"],["abwehrfehler","Abwehrfehler","a"],["notiz","Notiz",""]];
+const LBL=Object.fromEntries(TYPES.map(t=>[t[0],t[1]]));
+const $=s=>document.querySelector(s);
+const v=$("#v");
+let events=[],fileName="";
+
+const teamKey=()=>document.querySelector('input[name=team]:checked').value;
+const tName=k=>(k==="H"?$("#nH"):$("#nA")).value||(k==="H"?"Heim":"Gegner");
+// Spielerpool
+let pool={H:[],A:[]},sel=null,poolTeam="H";
+const nrOf=p=>p.nr===""||p.nr==null||isNaN(+p.nr)?9999:+p.nr;
+const byNr=(a,b)=>nrOf(a)-nrOf(b)||(a.name||"").localeCompare(b.name||"","de");
+const uid=()=>"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const findP=id=>id?[...pool.H,...pool.A].find(p=>p.id===id):null;
+const lbl=p=>{const n=p&&p.nr!==""&&p.nr!=null?"#"+p.nr:"";return((n+" "+(p&&p.name||"")).trim())||"?"};
+const evP=e=>{const p=findP(e.p);return p?{nr:p.nr,name:p.name}:{nr:e.pn??"",name:e.pm||""}};
+const savePool=()=>{try{localStorage.setItem("hva:pool",JSON.stringify(pool))}catch(e){}};
+function loadPool(){try{const d=JSON.parse(localStorage.getItem("hva:pool")||"null");if(d)mergePool(d)}catch(e){}}
+function mergePool(d){
+  const map={};
+  if(!d||typeof d!=="object")return map;
+  ["H","A"].forEach(k=>{
+    (Array.isArray(d[k])?d[k]:[]).forEach(p=>{
+      if(!p||typeof p!=="object")return;
+      const nr=String(p.nr==null?"":p.nr).replace(/\D/g,"").slice(0,3),name=String(p.name||"").slice(0,60);
+      const id=typeof p.id==="string"&&p.id?p.id:uid();
+      const ex=pool[k].find(q=>q.id===id)||pool[k].find(q=>q.nr===nr&&q.name===name);
+      if(ex){map[id]=ex.id;return}
+      pool[k].push({id,nr,name});
+    });
+  });
+  savePool();return map;
+}
+function addPlayer(k,nr,name){pool[k].push({id:uid(),nr:String(nr||"").replace(/\D/g,"").slice(0,3),name:(name||"").trim().slice(0,60)})}
+function poolChanged(){savePool();renderChips();renderPlayerFilter();render()}
+function renderPoolAll(){renderTabs();renderPoolList();renderChips();renderPlayerFilter();render()}
+function renderTabs(){
+  const b=$("#poolTabs");b.textContent="";
+  ["H","A"].forEach(k=>{const x=document.createElement("button");x.className=poolTeam===k?"on":"";x.textContent=tName(k)+" ("+pool[k].length+")";x.onclick=()=>{poolTeam=k;renderTabs();renderPoolList()};b.append(x)});
+}
+function renderPoolList(){
+  const box=$("#pList");box.textContent="";
+  const list=pool[poolTeam].slice().sort(byNr);
+  if(!list.length){box.innerHTML='<p class="mute">Noch keine Spieler. Nummer und Name eingeben und „Hinzufügen“ wählen.</p>';return}
+  list.forEach(p=>{
+    const r=document.createElement("div");r.className="prow";
+    const n=document.createElement("input");n.type="number";n.min=0;n.max=99;n.value=p.nr;n.setAttribute("aria-label","Spielernummer");
+    const m=document.createElement("input");m.type="text";m.value=p.name;m.setAttribute("aria-label","Spielername");
+    n.oninput=()=>{p.nr=n.value.replace(/\D/g,"").slice(0,3);poolChanged()};
+    m.oninput=()=>{p.name=m.value.slice(0,60);poolChanged()};
+    const x=document.createElement("button");x.className="x";x.textContent="✕";x.title="Aus dem Pool entfernen";
+    x.onclick=()=>{pool[poolTeam]=pool[poolTeam].filter(o=>o!==p);if(sel===p.id)sel=null;savePool();renderPoolAll()};
+    r.append(n,m,x);box.append(r);
+  });
+}
+function renderChips(){
+  const box=$("#chips");box.textContent="";
+  const list=pool[teamKey()].slice().sort(byNr);
+  if(!list.length){const s=document.createElement("span");s.className="mute";s.textContent="Noch keine Spieler für "+tName(teamKey())+". Im Spielerpool anlegen.";box.append(s);return}
+  list.forEach(p=>{
+    const b=document.createElement("button");b.className="chip"+(sel===p.id?" on":"");b.textContent=lbl(p);b.setAttribute("aria-pressed",String(sel===p.id));
+    b.onclick=()=>{sel=sel===p.id?null:p.id;renderChips()};box.append(b);
+  });
+}
+function renderPlayerFilter(){
+  const f=$("#fPlayer"),cur=f.value;f.textContent="";
+  f.append(new Option("Alle Spieler",""));
+  ["H","A"].forEach(k=>pool[k].slice().sort(byNr).forEach(p=>f.append(new Option(tName(k)+": "+lbl(p),p.id))));
+  f.value=cur;if(f.value!==cur)f.value="";
+}
+function onTeam(){
+  if(sel&&!pool[teamKey()].some(p=>p.id===sel))sel=null;
+  poolTeam=teamKey();renderPoolAll();
+}
+function assign(e,id){
+  if(id&&!findP(id))return;
+  if(id){const q=findP(id);e.p=id;e.pn=q.nr;e.pm=q.name}else{delete e.p;delete e.pn;delete e.pm}
+  render();save();
+}
+function pstats(){
+  const cols=["tor","wurf","parade","ballverlust","siebenm","zeit","abwehrfehler"];
+  const m=new Map();
+  events.forEach(e=>{
+    if(!e.p)return;
+    let r=m.get(e.p);
+    if(!r){const q=evP(e);r={team:e.team,nr:q.nr,name:q.name,c:{}};m.set(e.p,r)}
+    r.c[e.type]=(r.c[e.type]||0)+1;
+  });
+  const box=$("#pstats");box.textContent="";
+  if(!m.size){box.innerHTML='<p class="mute">Noch keine Ereignisse mit Spieler.</p>';return}
+  const rows=[...m.values()].sort((a,b)=>(a.team==="H"?0:1)-(b.team==="H"?0:1)||nrOf(a)-nrOf(b));
+  const t=document.createElement("table");
+  const hr=t.insertRow();
+  ["Spieler","Tore","Fehlwürfe","Paraden","Ballverl.","7m","2 Min","Abwehrf.","Quote"].forEach(x=>{const c=document.createElement("th");c.textContent=x;hr.append(c)});
+  rows.forEach(r=>{
+    const tr=t.insertRow();
+    const c0=tr.insertCell();const d=document.createElement("span");d.className="dot "+r.team;c0.append(d," ",document.createTextNode(lbl(r)));
+    cols.forEach(k=>{tr.insertCell().textContent=r.c[k]||0});
+    const g=r.c.tor||0,mm=r.c.wurf||0;
+    tr.insertCell().textContent=g+mm?Math.round(g/(g+mm)*100)+" %":"–";
+  });
+  box.append(t);
+}
+const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+":"+(s<10?"0":"")+s.toFixed(1)};
+
+function save(){try{if(fileName)localStorage.setItem("hva:"+fileName,JSON.stringify({events,H:$("#nH").value,A:$("#nA").value}))}catch(e){}}
+function restore(){try{const d=JSON.parse(localStorage.getItem("hva:"+fileName)||"null");if(d)apply(d)}catch(e){}}
+function apply(d){
+  if(Array.isArray(d.events))events=d.events;
+  if(d.H)$("#nH").value=d.H;if(d.A)$("#nA").value=d.A;
+  const map=mergePool(d.pool);
+  events.forEach(e=>{if(e.p&&map[e.p])e.p=map[e.p]});
+  renderPoolAll();
+}
+
+function msg(t){const m=$("#msg");m.textContent=t;m.hidden=!t}
+function loadSrc(src,key,isFile){
+  fromFile=!!isFile;
+  fileName=key;v.src=src;
+  v.hidden=false;$("#strip").hidden=false;$("#score").hidden=false;$("#drop").hidden=true;msg("");
+  events=[];restore();render();
+}
+function loadVideo(f){if(f){loadSrc(URL.createObjectURL(f),f.name,true);checkCodec(f)}}
+function toDirect(u){
+  if(/^https?:\/\/(1drv\.ms|onedrive\.live\.com)\//i.test(u)){
+    const b=btoa(unescape(encodeURIComponent(u))).replace(/=+$/,"").replace(/\//g,"_").replace(/\+/g,"-");
+    return "https://api.onedrive.com/v1.0/shares/u!"+b+"/root/content";
+  }
+  if(/sharepoint\.com/i.test(u)&&!/[?&]download=1/.test(u))return u+(u.includes("?")?"&":"?")+"download=1";
+  return u;
+}
+function loadUrl(){
+  const u=$("#url").value.trim();
+  if(!/^https?:\/\//i.test(u)){msg("Bitte einen vollständigen Link mit https:// einfügen.");return}
+  if(/^https?:\/\/1drv\.ms\/[a-z]\/c\//i.test(u)){
+    msg("Dieser OneDrive-Link (Format 1drv.ms/…/c/…) lässt sich im Browser nicht direkt abspielen, weil OneDrive dafür keinen offenen Dateilink bereitstellt.\nSo geht es trotzdem: Video aus OneDrive herunterladen und hier mit „Video öffnen“ laden. Oder den OneDrive-Ordner am Rechner synchronisieren und die Datei von dort öffnen.");
+    const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.textContent="Link in OneDrive öffnen und dort herunterladen";
+    $("#msg").append(document.createElement("br"),a);
+    return;
+  }
+  loadSrc(toDirect(u),u);
+}
+$("#loadUrl").onclick=loadUrl;
+$("#url").onkeydown=e=>{if(e.key==="Enter")loadUrl()};
+let fromFile=false;
+const CODEC_FIX="Lösung: Das Video einmalig nach H.264 umwandeln, etwa mit ffmpeg:\nffmpeg -i spiel.mp4 -c:v libx264 -crf 20 -preset medium -g 25 -c:a copy spiel_h264.mp4\nOder mit HandBrake (Videocodec H.264). Danach die neue Datei hier öffnen.";
+function playFail(){
+  const lead=fromFile?"Das Video kann nicht abgespielt werden oder zeigt kein Bild (nur Ton). Häufigste Ursache ist der Videocodec, zum Beispiel HEVC (H.265).":"Das Video konnte nicht geladen oder abgespielt werden. Bei einem Link muss er für „Jeder mit dem Link“ freigegeben sein und direkt auf die Datei zeigen. Sonst liegt es oft am Videocodec, zum Beispiel HEVC (H.265).";
+  msg(lead+"\n"+CODEC_FIX);
+}
+v.addEventListener("error",()=>{if(v.getAttribute("src"))playFail()});
+v.addEventListener("loadedmetadata",()=>{if(v.getAttribute("src")&&!v.videoWidth)playFail()});
+
+// Codec-Prüfung für lokale Dateien: sucht im Dateikopf und -ende nach dem Codec-Kennzeichen
+async function sniffCodec(f){
+  const N=2*1024*1024,parts=[f.slice(0,N)];
+  if(f.size>N)parts.push(f.slice(Math.max(N,f.size-N)));
+  let txt="";
+  for(const b of parts)txt+=new TextDecoder("latin1").decode(await b.arrayBuffer())+"\n";
+  if(/hvc1|hev1/.test(txt))return "hevc";
+  if(/avc1|avc3/.test(txt))return "h264";
+  return "";
+}
+async function hevcSupported(){
+  const type='video/mp4; codecs="hvc1.1.6.L93.B0"';
+  let ok=v.canPlayType(type)!=="";
+  try{
+    if(navigator.mediaCapabilities){
+      const r=await navigator.mediaCapabilities.decodingInfo({type:"file",video:{contentType:type,width:1920,height:1080,bitrate:8e6,framerate:30}});
+      ok=!!r.supported;
+    }
+  }catch(e){}
+  return ok;
+}
+async function checkCodec(f){
+  try{
+    if(await sniffCodec(f)!=="hevc")return;
+    if(!(await hevcSupported()))msg("Diese Datei verwendet HEVC (H.265). Dein Browser kann dieses Format vermutlich nicht abspielen.\n"+CODEC_FIX);
+  }catch(e){}
+}
+$("#file").onchange=e=>loadVideo(e.target.files[0]);
+const drop=$("#drop");
+["dragover","dragenter"].forEach(n=>document.addEventListener(n,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(n=>document.addEventListener(n,e=>{e.preventDefault();drop.classList.remove("over")}));
+document.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)loadVideo(f)});
+
+// Steuerung
+const fps=()=>25;
+function step(f){v.pause();v.currentTime=Math.max(0,v.currentTime+f/fps())}
+function skip(s){v.currentTime=Math.max(0,v.currentTime+s)}
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>step(+b.dataset.f));
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>skip(+b.dataset.s));
+$("#pp").onclick=()=>v.paused?v.play():v.pause();
+const SPEEDS=[0.25,0.5,0.75,1,2];
+SPEEDS.forEach(r=>{const b=document.createElement("button");b.textContent=r+"×";b.onclick=()=>{v.playbackRate=r;speedMark()};b.dataset.r=r;$("#speeds").append(b)});
+function speedStep(d){let i=SPEEDS.indexOf(v.playbackRate);if(i<0)i=SPEEDS.indexOf(1);v.playbackRate=SPEEDS[Math.min(SPEEDS.length-1,Math.max(0,i+d))];speedMark()}
+function speedMark(){document.querySelectorAll("#speeds [data-r]").forEach(b=>b.classList.toggle("on",+b.dataset.r===v.playbackRate))}
+speedMark();
+
+function tick(){
+  $("#clock").textContent=fmt(v.currentTime||0);
+  updScore();
+  const d=v.duration||0;$("#head").style.left=(d?v.currentTime/d*100:0)+"%";
+  requestAnimationFrame(tick);
+}
+tick();
+$("#strip").onclick=e=>{if(e.target.tagName==="I")return;const r=e.currentTarget.getBoundingClientRect();v.currentTime=(e.clientX-r.left)/r.width*(v.duration||0)};
+
+// Ereignisse
+TYPES.forEach(([k,l,h])=>{
+  const b=document.createElement("button");b.className="evbtn";b.textContent=l;
+  if(h){const kb=document.createElement("kbd");kb.textContent=h.toUpperCase();b.append(kb)}
+  b.onclick=()=>add(k);$("#evbtns").append(b);
+});
+const fType=$("#fType");fType.innerHTML='<option value="">Alle Ereignisse</option>'+TYPES.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("");
+fType.onchange=$("#fTeam").onchange=$("#fPlayer").onchange=render;
+[$("#nH"),$("#nA")].forEach(i=>i.oninput=()=>{renderPoolAll();save()});
+
+function add(type){
+  if(!v.src){return}
+  const note=$("#note").value.trim();
+  const ev={id:Date.now()+Math.random(),t:v.currentTime,team:teamKey(),type,note};
+  const p=findP(sel);if(p){ev.p=p.id;ev.pn=p.nr;ev.pm=p.name}
+  events.push(ev);
+  $("#note").value="";if(!$("#keepSel").checked)sel=null;
+  renderChips();render();save();
+}
+function render(){
+  const ft=fType.value,fm=$("#fTeam").value,fp=$("#fPlayer").value;
+  const list=events.slice().sort((a,b)=>a.t-b.t).filter(e=>(!ft||e.type===ft)&&(!fm||e.team===fm)&&(!fp||e.p===fp));
+  const box=$("#list");box.textContent="";
+  const now=v.currentTime||0;
+  list.forEach(e=>{
+    const r=document.createElement("div");r.className="ev";
+    const t=document.createElement("button");t.className="t";t.textContent=fmt(e.t);t.title="Springen";
+    t.onclick=()=>{v.currentTime=Math.max(0,e.t-(+$("#lead").value||0));v.play()};
+    const d=document.createElement("span");d.className="dot "+e.team;
+    const txt=document.createElement("span");txt.textContent=LBL[e.type]+(e.note?": "+e.note:"")+" ("+tName(e.team)+")";
+    const x=document.createElement("button");x.className="x";x.textContent="✕";x.title="Löschen";
+    x.onclick=()=>{events=events.filter(o=>o.id!==e.id);render();save()};
+    const ps=document.createElement("select");ps.className="psel";ps.setAttribute("aria-label","Spieler zuordnen");
+    ps.append(new Option("–",""));
+    pool[e.team].slice().sort(byNr).forEach(p=>ps.append(new Option(lbl(p),p.id)));
+    if(e.p&&!findP(e.p))ps.append(new Option(lbl(evP(e))+" (entfernt)",e.p));
+    ps.value=e.p||"";ps.onchange=()=>assign(e,ps.value);
+    r.append(t,d,txt,ps,x);box.append(r);
+  });
+  if(!list.length)box.innerHTML='<p class="mute">Noch keine Ereignisse. Video abspielen und Ereignis-Taste drücken.</p>';
+  $("#count").textContent=list.length+" von "+events.length;
+  // Marker
+  document.querySelectorAll("#strip i").forEach(i=>i.remove());
+  const d=v.duration||0;
+  if(d)events.forEach(e=>{const i=document.createElement("i");i.className=e.team;i.style.left=e.t/d*100+"%";i.title=fmt(e.t)+" "+LBL[e.type];i.onclick=()=>{v.currentTime=Math.max(0,e.t-(+$("#lead").value||0))};$("#strip").append(i)});
+  stats();
+}
+v.addEventListener("loadedmetadata",render);
+
+function stats(){
+  const cols=[["tor","Tore"],["wurf","Fehlwürfe"],["parade","Paraden"],["ballverlust","Ballverl."],["siebenm","7m"],["zeit","2 Min"],["abwehrfehler","Abwehrf."]];
+  const cnt=(k,t)=>events.filter(e=>e.team===k&&e.type===t).length;
+  let h="<tr><th></th>"+cols.map(c=>"<th>"+c[1]+"</th>").join("")+"<th>Quote</th></tr>";
+  ["H","A"].forEach(k=>{
+    const g=cnt(k,"tor"),m=cnt(k,"wurf");
+    const tr=document.createElement("tr");
+    h+="<tr><td></td>"+cols.map(c=>"<td>"+cnt(k,c[0])+"</td>").join("")+"<td>"+(g+m?Math.round(g/(g+m)*100)+" %":"–")+"</td></tr>";
+  });
+  $("#stats").innerHTML=h;
+  const rows=$("#stats").rows;rows[1].cells[0].textContent=tName("H");rows[2].cells[0].textContent=tName("A");
+  pstats();
+}
+
+// Export / Import
+function dl(name,mime,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const base=()=>(fileName||"analyse").replace(/\.[^.]+$/,"");
+$("#exCsv").onclick=()=>{
+  const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const rows=events.slice().sort((a,b)=>a.t-b.t).map(e=>[fmt(e.t),e.t.toFixed(2).replace(".",","),q(tName(e.team)),q(evP(e).nr),q(evP(e).name),q(LBL[e.type]),q(e.note)].join(";"));
+  dl(base()+".csv","text/csv;charset=utf-8","\ufeffZeit;Sekunden;Team;Nr;Spieler;Ereignis;Notiz\n"+rows.join("\n"));
+};
+$("#exJson").onclick=()=>dl(base()+".json","application/json",JSON.stringify({video:fileName,H:$("#nH").value,A:$("#nA").value,pool,events},null,2));
+$("#imJson").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{try{apply(JSON.parse(t));save()}catch(err){alert("Die JSON-Datei konnte nicht gelesen werden.")}});
+  e.target.value="";
+};
+
+// Spielstand (zählt Ereignisse vom Typ Tor bis zur aktuellen Videozeit)
+function setTxt(id,t){const el=$(id);if(el.textContent!==t)el.textContent=t}
+function updScore(){
+  const cur=(v.currentTime||0)+0.05;
+  let h=0,a=0;
+  events.forEach(e=>{
+    if(e.type!=="tor"||e.t>cur)return;
+    if(e.team==="H")h++;else a++;
+  });
+  setTxt("#scv",h+" : "+a);setTxt("#scH",tName("H"));setTxt("#scA",tName("A"));
+}
+
+// Videogröße
+let size=1;
+const wideMq=matchMedia("(min-width:901px)");
+function setSize(x){
+  size=Math.min(1.6,Math.max(0.5,Math.round(x*20)/20));
+  const wide=wideMq.matches;
+  $("main").style.gridTemplateColumns=wide?"minmax(0,"+(2.08*size).toFixed(2)+"fr) minmax(300px,1fr)":"";
+  v.style.maxHeight=Math.min(95,80*size)+"vh";
+  v.style.maxWidth=wide?"":Math.min(100,size*100)+"%";
+  v.style.marginInline=wide?"":"auto";
+  try{localStorage.setItem("hva:vs",String(size))}catch(e){}
+}
+wideMq.addEventListener("change",()=>setSize(size));
+{let s0=1;try{s0=+localStorage.getItem("hva:vs")||1}catch(e){}setSize(s0)}
+
+// Tastatur
+document.addEventListener("keydown",e=>{
+  const tag=document.activeElement.tagName;
+  if(e.target.id==="note"&&e.key==="Enter"){add("notiz");return}
+  const el=document.activeElement;
+  if(el.tagName==="TEXTAREA"||el.tagName==="SELECT"||(el.tagName==="INPUT"&&(el.type==="text"||el.type==="number")))return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();v.paused?v.play():v.pause();return}
+  if(k==="arrowleft"){e.preventDefault();e.shiftKey?skip(-3):step(-1);return}
+  if(k==="arrowright"){e.preventDefault();e.shiftKey?skip(3):step(1);return}
+  if(k==="arrowup"){e.preventDefault();speedStep(1);return}
+  if(k==="arrowdown"){e.preventDefault();speedStep(-1);return}
+  if(k==="+"||k==="-"){e.preventDefault();setSize(size+(k==="+"?0.1:-0.1));return}
+  if(k==="1"||k==="2"){document.querySelector('input[name=team][value='+(k==="1"?"H":"A")+']').checked=true;onTeam();return}
+  if(k==="n"){e.preventDefault();$("#note").focus();return}
+  const t=TYPES.find(t=>t[2]===k);if(t){e.preventDefault();add(t[0])}
+});
+$("#pImp").onchange=$("#imJson").onchange;
+function pAdd(){
+  const nr=$("#pNr").value,name=$("#pName").value;
+  if(!nr&&!name.trim())return;
+  addPlayer(poolTeam,nr,name);$("#pNr").value="";$("#pName").value="";
+  savePool();renderPoolAll();$("#pNr").focus();
+}
+$("#pAdd").onclick=pAdd;
+["#pNr","#pName"].forEach(q=>$(q).onkeydown=e=>{if(e.key==="Enter")pAdd()});
+$("#pBulkAdd").onclick=()=>{
+  $("#pBulk").value.split(/\r?\n/).forEach(l=>{
+    const m=l.trim().match(/^#?(\d{1,3})?[\s.,;:\-–]*(.*)$/);
+    if(m&&(m[1]||m[2].trim()))addPlayer(poolTeam,m[1]||"",m[2]);
+  });
+  $("#pBulk").value="";savePool();renderPoolAll();
+};
+$("#pExp").onclick=()=>dl("spielerpool.json","application/json",JSON.stringify({pool},null,2));
+document.querySelectorAll("input[name=team]").forEach(r=>r.onchange=onTeam);
+document.addEventListener("change",e=>{if(e.target.tagName==="SELECT"||e.target.type==="range")e.target.blur()});
+loadPool();
+renderPoolAll();
+</script>
+</body>
+</html>
