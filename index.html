@@ -65,6 +65,11 @@ details{margin-top:8px}
 #msg{white-space:pre-line;border-left:3px solid var(--acc);padding:8px 12px;background:var(--bg);border-radius:6px;color:var(--ink);margin:0 0 10px;font-size:14px}
 #speeds{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:12px}
 .lead{display:inline-flex;gap:6px;align-items:center;margin-left:12px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:min(520px,92vw);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog label{display:block;margin-top:10px}
+dialog label.chk{display:flex;gap:6px;align-items:center}
+dialog input[type=password],dialog input[type=text],dialog select{width:100%;margin-top:4px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
 </style>
 </head>
 <body>
@@ -72,6 +77,7 @@ details{margin-top:8px}
   <h1>Handball Videoanalyse</h1>
   <label class="pick"><input type="file" id="file" accept="video/mp4,video/*"><button type="button" onclick="this.previousElementSibling.click()">Video öffnen</button></label>
   <input type="text" id="url" placeholder="OneDrive-Link oder Video-URL einfügen" aria-label="Video-Link" style="flex:1;min-width:220px;max-width:420px"><button id="loadUrl">Link laden</button>
+  <button id="jbOpen">Cloud (jsonbin.io)</button>
   <button id="exCsv">CSV exportieren</button>
   <button id="exJson">JSON sichern</button>
   <label class="pick"><input type="file" id="imJson" accept=".json"><button type="button" onclick="this.previousElementSibling.click()">JSON laden</button></label>
@@ -146,6 +152,23 @@ details{margin-top:8px}
   </section>
 </aside>
 </main>
+
+<dialog id="cloud">
+  <h2 style="margin-top:0">Cloud-Speicher (jsonbin.io)</h2>
+  <p class="mute">Speichert Markierungen, Teamnamen und Spielerpool als „Bin“ bei jsonbin.io. Das Video selbst wird nicht hochgeladen.</p>
+  <label>API-Schlüssel <input type="password" id="jbKey" autocomplete="off" spellcheck="false"></label>
+  <label>Schlüsselart
+    <select id="jbKind"><option value="X-Master-Key">Master Key</option><option value="X-Access-Key">Access Key</option></select>
+  </label>
+  <label class="chk"><input type="checkbox" id="jbRemember"> Schlüssel in diesem Browser merken</label>
+  <label>Bin-ID <input type="text" id="jbId" placeholder="wird beim ersten Speichern angelegt" spellcheck="false"></label>
+  <div class="row">
+    <button id="jbSave">In jsonbin speichern</button>
+    <button id="jbLoad">Aus jsonbin laden</button>
+    <button id="jbClose">Schließen</button>
+  </div>
+  <p id="jbStatus" class="mute" role="status"></p>
+</dialog>
 
 <script>
 const TYPES=[["tor","Tor","t"],["wurf","Fehlwurf","f"],["parade","Parade","p"],["ballverlust","Ballverlust","b"],["siebenm","7-Meter","s"],["zeit","2 Minuten","z"],["auszeit","Auszeit","o"],["abwehrfehler","Abwehrfehler","a"],["notiz","Notiz",""]];
@@ -461,12 +484,79 @@ function setSize(x){
 wideMq.addEventListener("change",()=>setSize(size));
 {let s0=1;try{s0=+localStorage.getItem("hva:vs")||1}catch(e){}setSize(s0)}
 
+// jsonbin.io
+const JB="https://api.jsonbin.io/v3/b";
+function jbSt(t,err){const el=$("#jbStatus");el.textContent=t;el.style.color=err?"var(--away)":""}
+const jbBinKey=()=>"hva:bin:"+(fileName||"_");
+function jbOpen(){
+  try{
+    const k=localStorage.getItem("hva:jbkey");
+    if(k){$("#jbKey").value=k;$("#jbRemember").checked=true}
+    const kind=localStorage.getItem("hva:jbkind");if(kind)$("#jbKind").value=kind;
+    $("#jbId").value=localStorage.getItem(jbBinKey())||"";
+  }catch(e){}
+  jbSt("");$("#cloud").showModal();
+}
+function jbRemember(id){
+  try{
+    localStorage.setItem(jbBinKey(),id);localStorage.setItem("hva:jbkind",$("#jbKind").value);
+    if($("#jbRemember").checked)localStorage.setItem("hva:jbkey",$("#jbKey").value.trim());else localStorage.removeItem("hva:jbkey");
+  }catch(e){}
+}
+const jbErr=e=>e instanceof TypeError?"Keine Verbindung zu jsonbin.io. Internet oder Blockierung prüfen.":(e&&e.message)||"Unbekannter Fehler.";
+async function jbCall(method,url,body){
+  const key=$("#jbKey").value.trim();
+  if(!key)throw new Error("Bitte den API-Schlüssel eintragen.");
+  const h={};h[$("#jbKind").value]=key;
+  if(body){h["Content-Type"]="application/json"}
+  if(method==="POST"){h["X-Bin-Name"]=(base().replace(/[^\x20-\x7E]/g,"_").slice(0,100))||"Handball-Analyse";h["X-Bin-Private"]="true"}
+  const r=await fetch(url,{method,headers:h,body:body?JSON.stringify(body):undefined});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error("jsonbin.io antwortet mit "+r.status+(j&&j.message?": "+j.message:"."));
+  return j;
+}
+async function jbSave(){
+  try{
+    jbSt("Speichere …");
+    const data={video:fileName,H:$("#nH").value,A:$("#nA").value,pool,events};
+    let id=$("#jbId").value.trim(),j;
+    if(id)j=await jbCall("PUT",JB+"/"+encodeURIComponent(id),data);
+    else{
+      j=await jbCall("POST",JB,data);
+      id=j&&j.metadata&&j.metadata.id;
+      if(!id)throw new Error("jsonbin.io hat keine Bin-ID geliefert.");
+      $("#jbId").value=id;
+    }
+    jbRemember(id);
+    jbSt("Gespeichert um "+new Date().toLocaleTimeString("de-DE")+". Bin-ID: "+id);
+  }catch(e){jbSt(jbErr(e),true)}
+}
+async function jbLoad(){
+  try{
+    const id=$("#jbId").value.trim();
+    if(!id)throw new Error("Bitte eine Bin-ID eintragen.");
+    if(events.length&&!confirm("Die aktuellen Markierungen werden durch die Daten aus jsonbin.io ersetzt. Fortfahren?"))return;
+    jbSt("Lade …");
+    const j=await jbCall("GET",JB+"/"+encodeURIComponent(id)+"/latest");
+    const rec=j&&j.record;
+    if(!rec||typeof rec!=="object")throw new Error("Die Bin enthält keine gültigen Daten.");
+    apply(rec);save();jbRemember(id);
+    jbSt("Geladen: "+(Array.isArray(rec.events)?rec.events.length:0)+" Ereignisse"+(rec.video&&rec.video!==fileName?" (gespeichert für „"+rec.video+"“)":"")+".");
+  }catch(e){jbSt(jbErr(e),true)}
+}
+$("#jbOpen").onclick=jbOpen;
+$("#jbClose").onclick=()=>$("#cloud").close();
+$("#jbSave").onclick=jbSave;
+$("#jbLoad").onclick=jbLoad;
+$("#jbRemember").onchange=e=>{if(!e.target.checked){try{localStorage.removeItem("hva:jbkey")}catch(err){}}};
+
 // Tastatur
 document.addEventListener("keydown",e=>{
   const tag=document.activeElement.tagName;
   if(e.target.id==="note"&&e.key==="Enter"){add("notiz");return}
+  if(document.querySelector("dialog[open]"))return;
   const el=document.activeElement;
-  if(el.tagName==="TEXTAREA"||el.tagName==="SELECT"||(el.tagName==="INPUT"&&(el.type==="text"||el.type==="number")))return;
+  if(el.tagName==="TEXTAREA"||el.tagName==="SELECT"||(el.tagName==="INPUT"&&(el.type==="text"||el.type==="number"||el.type==="password")))return;
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
   if(k===" "){e.preventDefault();v.paused?v.play():v.pause();return}
