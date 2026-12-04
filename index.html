@@ -14,7 +14,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
 header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
 h1{font-size:18px;margin:0;margin-right:auto;font-weight:700}
-main{display:grid;grid-template-columns:minmax(0,2.08fr) minmax(300px,1fr);gap:16px;padding:16px;max-width:1950px;margin:0 auto}
+main{display:grid;grid-template-columns:minmax(0,2.08fr) minmax(250px,1fr);gap:16px;padding:16px;max-width:1950px;margin:0 auto}
 @media(max-width:900px){main{grid-template-columns:1fr}}
 section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
 button,select,input{font:inherit;color:inherit}
@@ -37,13 +37,13 @@ video{width:100%;max-height:80vh;background:#000;border-radius:8px;display:block
 #head{position:absolute;top:0;bottom:0;width:2px;background:var(--acc)}
 .evbtn{padding:9px 12px;font-weight:600}
 .evbtn kbd{margin-left:6px;font:12px monospace;color:var(--mute)}
-.teams label{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:7px;padding:4px 8px;cursor:pointer}
-.teams label:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.teams label.tm{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:7px;padding:4px 8px;cursor:pointer}
+.teams label.tm:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .teams input[type=text]{width:8em;border:0;background:transparent;padding:2px}
 .teams input[type=radio]{accent-color:var(--acc)}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .dot.H{background:var(--home)}.dot.A{background:var(--away)}
-#list{max-height:46vh;overflow:auto;margin-top:8px}
+#list{max-height:64vh;overflow:auto;margin-top:8px}
 .ev{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:8px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--line)}
 .ev .t{font-variant-numeric:tabular-nums;font-weight:700;background:none;border:0;color:var(--acc);padding:2px 4px}
 .x{background:none;border:0;color:var(--mute);padding:2px 6px}
@@ -58,9 +58,9 @@ h2{font-size:15px;margin:14px 0 4px}
 .prow input{width:100%}
 textarea{width:100%;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;margin:6px 0}
 details{margin-top:8px}
-#pstats table{min-width:490px}
-.score{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
-.score .sv{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.4em;text-align:center}
+#pstats table{min-width:620px}
+.score{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.score .sv{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;min-width:2.8em;text-align:center}
 .score .sn{font-weight:600;font-size:16px}
 #msg{white-space:pre-line;border-left:3px solid var(--acc);padding:8px 12px;background:var(--bg);border-radius:6px;color:var(--ink);margin:0 0 10px;font-size:14px}
 #speeds{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:12px}
@@ -70,6 +70,21 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 dialog label{display:block;margin-top:10px}
 dialog label.chk{display:flex;gap:6px;align-items:center}
 dialog input[type=password],dialog input[type=text],dialog select{width:100%;margin-top:4px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+#gn{min-height:300px;resize:vertical;font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.md{min-height:120px;padding:4px 2px;line-height:1.55}
+.md h2{font-size:20px;margin:14px 0 6px}.md h3{font-size:17px;margin:12px 0 4px}.md h4,.md h5{font-size:15px;margin:10px 0 4px}
+.md p{margin:6px 0}.md ul,.md ol{margin:6px 0;padding-left:22px}
+.md code{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px;font:13px ui-monospace,Consolas,monospace}
+.md blockquote{margin:8px 0;padding:2px 12px;border-left:3px solid var(--acc);color:var(--mute)}
+.md hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.md a{color:var(--acc)}
+.md .ts{padding:1px 7px;font-variant-numeric:tabular-nums;color:var(--acc);font-weight:600}
+.etxt{cursor:text;word-break:break-word}
+.etxt:hover{text-decoration:underline dotted}
+.etxt .pen{color:var(--mute);font-size:12px;margin-left:5px}
+.nedit{width:100%;min-width:0}
+#pp{min-width:46px;display:inline-flex;align-items:center;justify-content:center}
+#pp svg{display:block}
 </style>
 </head>
 <body>
@@ -77,8 +92,12 @@ dialog input[type=password],dialog input[type=text],dialog select{width:100%;mar
   <h1>Handball Videoanalyse</h1>
   <label class="pick"><input type="file" id="file" accept="video/mp4,video/*"><button type="button" onclick="this.previousElementSibling.click()">Video öffnen</button></label>
   <input type="text" id="url" placeholder="OneDrive-Link oder Video-URL einfügen" aria-label="Video-Link" style="flex:1;min-width:220px;max-width:420px"><button id="loadUrl">Link laden</button>
+  <button id="toggleList" aria-pressed="false" title="Taste L">Ereignisliste ausblenden</button>
+  <button id="togglePool" aria-pressed="false">Spielerpool ausblenden</button>
+  <button id="fsBtn" aria-pressed="false">Vollbild</button>
   <button id="jbOpen">Cloud (jsonbin.io)</button>
   <button id="exCsv">CSV exportieren</button>
+  <button id="exHtml">HTML exportieren</button>
   <button id="exJson">JSON sichern</button>
   <label class="pick"><input type="file" id="imJson" accept=".json"><button type="button" onclick="this.previousElementSibling.click()">JSON laden</button></label>
 </header>
@@ -87,43 +106,27 @@ dialog input[type=password],dialog input[type=text],dialog select{width:100%;mar
 <div>
   <section>
     <p id="msg" class="mute" role="alert" hidden></p>
-    <div id="score" class="score" hidden>
-      <span class="dot H"></span><span class="sn" id="scH"></span>
-      <span class="sv" id="scv">0 : 0</span>
-      <span class="sn" id="scA"></span><span class="dot A"></span>
-    </div>
     <div id="drop">Mp4-Datei hierher ziehen oder oben „Video öffnen“ wählen.<br>Die Datei bleibt auf deinem Rechner.</div>
     <video id="v" controls playsinline hidden></video>
     <div id="strip" hidden title="Klick springt zur Stelle"><div id="head"></div></div>
     <div class="row">
       <span id="clock">0:00.0</span>
-      <button data-s="-3">−3 s</button><button data-f="-1">◀ Bild</button><button id="pp">Play / Pause</button><button data-f="1">Bild ▶</button><button data-s="3">+3 s</button><span id="speeds"><span class="mute">Tempo</span></span><span class="mute lead">Vorlauf beim Anspringen (s) <input type="number" id="lead" value="3" min="0" max="30" style="width:4.5em"></span>
+      <button data-s="-3">−3 s</button><button data-f="-1" aria-label="Ein Bild zurück" title="Ein Bild zurück (←)">◀</button><button id="pp" aria-label="Abspielen" title="Abspielen / Pause (Leertaste)"></button><button data-f="1" aria-label="Ein Bild vor" title="Ein Bild vor (→)">▶</button><button data-s="3">+3 s</button><span id="speeds"><span class="mute">Tempo</span></span><span class="mute lead" title="Vorlauf beim Anspringen einer Szene, in Sekunden">Vorlauf <input type="number" id="lead" value="3" min="0" max="30" style="width:4.5em"></span>
     </div>
   </section>
 
   <section style="margin-top:16px">
     <div class="row teams" style="margin-top:0">
-      <label><input type="radio" name="team" value="H" checked><span class="dot H"></span><input type="text" id="nH" value="Heim" aria-label="Name Heimteam"></label>
-      <label><input type="radio" name="team" value="A"><span class="dot A"></span><input type="text" id="nA" value="Gegner" aria-label="Name Gegner"></label>
+      <label class="tm"><input type="radio" name="team" value="H" checked><span class="dot H"></span><input type="text" id="nH" value="Heim" aria-label="Name Heimteam"></label>
+      <label class="tm"><input type="radio" name="team" value="A"><span class="dot A"></span><input type="text" id="nA" value="Gegner" aria-label="Name Gegner"></label>
       <span class="mute">Taste 1 / 2 wechselt das Team</span>
+      <label class="mute" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="keepSel" style="accent-color:var(--acc)"> Spieler nach dem Ereignis ausgewählt lassen</label>
     </div>
     <div class="row" id="chips" role="group" aria-label="Spieler auswählen"></div>
-    <div class="row"><label class="mute"><input type="checkbox" id="keepSel"> Spieler nach dem Ereignis ausgewählt lassen</label></div>
     <div class="row" id="evbtns"></div>
     <div class="row"><input type="text" id="note" placeholder="Notiz zum nächsten Ereignis (Taste N)" style="flex:1;min-width:200px"></div>
   </section>
-</div>
 
-<aside>
-  <section>
-    <div class="row" style="margin-top:0">
-      <select id="fType" aria-label="Filter Ereignis"></select>
-      <select id="fTeam" aria-label="Filter Team"><option value="">Beide Teams</option><option value="H">Heim</option><option value="A">Gegner</option></select>
-      <select id="fPlayer" aria-label="Filter Spieler"></select>
-      <span class="mute" id="count"></span>
-    </div>
-    <div id="list"></div>
-  </section>
   <section style="margin-top:16px">
     <strong>Statistik</strong>
     <table id="stats"></table>
@@ -132,6 +135,39 @@ dialog input[type=password],dialog input[type=text],dialog select{width:100%;mar
   </section>
 
   <section style="margin-top:16px">
+    <div class="row" style="margin-top:0">
+      <strong style="margin-right:auto">Spielnotizen</strong>
+      <span id="gnTools" class="row" style="margin-top:0">
+        <button id="gnB" title="Fett (Strg+B)"><b>B</b></button>
+        <button id="gnI" title="Kursiv (Strg+I)"><i>I</i></button>
+        <button id="gnH" title="Überschrift">Überschrift</button>
+        <button id="gnL" title="Aufzählung">Liste</button>
+        <button id="gnT" title="Aktuelle Videozeit als Zeitmarke einfügen">Zeit einfügen</button>
+      </span>
+      <button id="gnEdit" class="on">Bearbeiten</button>
+      <button id="gnView">Vorschau</button>
+    </div>
+    <textarea id="gn" rows="14" aria-label="Notizen zum Spiel" placeholder="Notizen zum ganzen Spiel. Markdown: **fett**, *kursiv*, # Überschrift, - Liste, [12:34] Zeitmarke (in der Vorschau anklickbar)"></textarea>
+    <div id="gnPrev" class="md" hidden></div>
+  </section>
+</div>
+
+<aside>
+  <div id="score" class="score" hidden>
+    <span class="dot H"></span><span class="sn" id="scH"></span>
+    <span class="sv" id="scv">0 : 0</span>
+    <span class="sn" id="scA"></span><span class="dot A"></span>
+  </div>
+  <section>
+    <div class="row" style="margin-top:0">
+      <select id="fType" aria-label="Filter Ereignis"></select>
+      <select id="fTeam" aria-label="Filter Team"><option value="">Beide</option><option value="H">Heim</option><option value="A">Gegner</option></select>
+      <select id="fPlayer" aria-label="Filter Spieler"></select>
+      <span class="mute" id="count"></span>
+    </div>
+    <div id="list"></div>
+  </section>
+  <section id="poolBox" style="margin-top:16px">
     <strong>Spielerpool</strong>
     <div class="row" id="poolTabs"></div>
     <div class="row">
@@ -171,7 +207,7 @@ dialog input[type=password],dialog input[type=text],dialog select{width:100%;mar
 </dialog>
 
 <script>
-const TYPES=[["tor","Tor","t"],["wurf","Fehlwurf","f"],["parade","Parade","p"],["ballverlust","Ballverlust","b"],["siebenm","7-Meter","s"],["zeit","2 Minuten","z"],["auszeit","Auszeit","o"],["abwehrfehler","Abwehrfehler","a"],["notiz","Notiz",""]];
+const TYPES=[["tor","Tor","t"],["assist","Assist","i"],["wurf","Fehlwurf","f"],["parade","Parade","p"],["ballverlust","Techn. Fehler","b"],["ballgewinn","Ballgewinn","g"],["siebenm","7-Meter","s"],["zeit","2 Minuten","z"],["auszeit","Auszeit","o"],["abwehrfehler","Abwehrfehler","a"],["notiz","Notiz",""]];
 const LBL=Object.fromEntries(TYPES.map(t=>[t[0],t[1]]));
 const $=s=>document.querySelector(s);
 const v=$("#v");
@@ -251,7 +287,7 @@ function assign(e,id){
   render();save();
 }
 function pstats(){
-  const cols=["tor","wurf","parade","ballverlust","siebenm","zeit","abwehrfehler"];
+  const cols=["tor","assist","wurf","parade","ballverlust","ballgewinn","siebenm","zeit","abwehrfehler"];
   const m=new Map();
   events.forEach(e=>{
     if(!e.p)return;
@@ -264,7 +300,7 @@ function pstats(){
   const rows=[...m.values()].sort((a,b)=>(a.team==="H"?0:1)-(b.team==="H"?0:1)||nrOf(a)-nrOf(b));
   const t=document.createElement("table");
   const hr=t.insertRow();
-  ["Spieler","Tore","Fehlwürfe","Paraden","Ballverl.","7m","2 Min","Abwehrf.","Quote"].forEach(x=>{const c=document.createElement("th");c.textContent=x;hr.append(c)});
+  ["Spieler","Tore","Assists","Fehlwürfe","Paraden","Techn. Fehler","Ballgewinn","7m","2 Min","Abwehrf.","Quote"].forEach(x=>{const c=document.createElement("th");c.textContent=x;hr.append(c)});
   rows.forEach(r=>{
     const tr=t.insertRow();
     const c0=tr.insertCell();const d=document.createElement("span");d.className="dot "+r.team;c0.append(d," ",document.createTextNode(lbl(r)));
@@ -276,11 +312,12 @@ function pstats(){
 }
 const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+":"+(s<10?"0":"")+s.toFixed(1)};
 
-function save(){try{if(fileName)localStorage.setItem("hva:"+fileName,JSON.stringify({events,H:$("#nH").value,A:$("#nA").value}))}catch(e){}}
+function save(){try{if(fileName)localStorage.setItem("hva:"+fileName,JSON.stringify({events,H:$("#nH").value,A:$("#nA").value,notes:gameNotes}))}catch(e){}}
 function restore(){try{const d=JSON.parse(localStorage.getItem("hva:"+fileName)||"null");if(d)apply(d)}catch(e){}}
 function apply(d){
   if(Array.isArray(d.events))events=d.events;
   if(d.H)$("#nH").value=d.H;if(d.A)$("#nA").value=d.A;
+  if(typeof d.notes==="string"){gameNotes=d.notes;$("#gn").value=gameNotes;renderNotes()}
   const map=mergePool(d.pool);
   events.forEach(e=>{if(e.p&&map[e.p])e.p=map[e.p]});
   renderPoolAll();
@@ -291,7 +328,7 @@ function loadSrc(src,key,isFile){
   fromFile=!!isFile;
   fileName=key;v.src=src;
   v.hidden=false;$("#strip").hidden=false;$("#score").hidden=false;$("#drop").hidden=true;msg("");
-  events=[];restore();render();
+  events=[];gameNotes="";$("#gn").value="";restore();renderNotes();render();
 }
 function loadVideo(f){if(f){loadSrc(URL.createObjectURL(f),f.name,true);checkCodec(f)}}
 function toDirect(u){
@@ -364,7 +401,16 @@ function skip(s){v.currentTime=Math.max(0,v.currentTime+s)}
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>step(+b.dataset.f));
 document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>skip(+b.dataset.s));
 $("#pp").onclick=()=>v.paused?v.play():v.pause();
-const SPEEDS=[0.25,0.5,0.75,1,2];
+const ICON_PLAY='<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>';
+const ICON_PAUSE='<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 2h3.5v12H3.5zM9 2h3.5v12H9z" fill="currentColor"/></svg>';
+function updPP(){
+  const b=$("#pp"),playing=!v.paused&&!v.ended;
+  b.innerHTML=playing?ICON_PAUSE:ICON_PLAY;
+  b.setAttribute("aria-label",playing?"Pause":"Abspielen");
+}
+["play","playing","pause","ended","emptied"].forEach(n=>v.addEventListener(n,updPP));
+updPP();
+const SPEEDS=[0.25,0.5,0.75,1,2,4];
 SPEEDS.forEach(r=>{const b=document.createElement("button");b.textContent=r+"×";b.onclick=()=>{v.playbackRate=r;speedMark()};b.dataset.r=r;$("#speeds").append(b)});
 function speedStep(d){let i=SPEEDS.indexOf(v.playbackRate);if(i<0)i=SPEEDS.indexOf(1);v.playbackRate=SPEEDS[Math.min(SPEEDS.length-1,Math.max(0,i+d))];speedMark()}
 function speedMark(){document.querySelectorAll("#speeds [data-r]").forEach(b=>b.classList.toggle("on",+b.dataset.r===v.playbackRate))}
@@ -398,6 +444,19 @@ function add(type){
   $("#note").value="";if(!$("#keepSel").checked)sel=null;
   renderChips();render();save();
 }
+function editNote(e,span){
+  const inp=document.createElement("input");
+  inp.type="text";inp.className="nedit";inp.value=e.note||"";inp.placeholder="Notiz";inp.maxLength=300;
+  inp.setAttribute("aria-label","Notiz bearbeiten");
+  span.replaceWith(inp);inp.focus();inp.select();
+  let done=false;
+  const finish=ok=>{if(done)return;done=true;if(ok){e.note=inp.value.trim();save()}render()};
+  inp.onkeydown=ev=>{
+    if(ev.key==="Enter"){ev.preventDefault();finish(true)}
+    else if(ev.key==="Escape"){ev.preventDefault();finish(false)}
+  };
+  inp.onblur=()=>finish(true);
+}
 function render(){
   const ft=fType.value,fm=$("#fTeam").value,fp=$("#fPlayer").value;
   const list=events.slice().sort((a,b)=>a.t-b.t).filter(e=>(!ft||e.type===ft)&&(!fm||e.team===fm)&&(!fp||e.p===fp));
@@ -407,8 +466,13 @@ function render(){
     const r=document.createElement("div");r.className="ev";
     const t=document.createElement("button");t.className="t";t.textContent=fmt(e.t);t.title="Springen";
     t.onclick=()=>{v.currentTime=Math.max(0,e.t-(+$("#lead").value||0));v.play()};
-    const d=document.createElement("span");d.className="dot "+e.team;
-    const txt=document.createElement("span");txt.textContent=LBL[e.type]+(e.note?": "+e.note:"")+" ("+tName(e.team)+")";
+    const d=document.createElement("span");d.className="dot "+e.team;d.title=tName(e.team);
+    const txt=document.createElement("span");txt.className="etxt";txt.tabIndex=0;txt.setAttribute("role","button");
+    txt.title="Notiz bearbeiten";
+    txt.append(LBL[e.type]+(e.note?": "+e.note:""));
+    const pen=document.createElement("span");pen.className="pen";pen.textContent="✎";pen.setAttribute("aria-hidden","true");txt.append(pen);
+    txt.onclick=()=>editNote(e,txt);
+    txt.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ev.stopPropagation();editNote(e,txt)}};
     const x=document.createElement("button");x.className="x";x.textContent="✕";x.title="Löschen";
     x.onclick=()=>{events=events.filter(o=>o.id!==e.id);render();save()};
     const ps=document.createElement("select");ps.className="psel";ps.setAttribute("aria-label","Spieler zuordnen");
@@ -429,7 +493,7 @@ function render(){
 v.addEventListener("loadedmetadata",render);
 
 function stats(){
-  const cols=[["tor","Tore"],["wurf","Fehlwürfe"],["parade","Paraden"],["ballverlust","Ballverl."],["siebenm","7m"],["zeit","2 Min"],["abwehrfehler","Abwehrf."]];
+  const cols=[["tor","Tore"],["assist","Assists"],["wurf","Fehlwürfe"],["parade","Paraden"],["ballverlust","Techn. Fehler"],["ballgewinn","Ballgewinn"],["siebenm","7m"],["zeit","2 Min"],["abwehrfehler","Abwehrf."]];
   const cnt=(k,t)=>events.filter(e=>e.team===k&&e.type===t).length;
   let h="<tr><th></th>"+cols.map(c=>"<th>"+c[1]+"</th>").join("")+"<th>Quote</th></tr>";
   ["H","A"].forEach(k=>{
@@ -450,7 +514,21 @@ $("#exCsv").onclick=()=>{
   const rows=events.slice().sort((a,b)=>a.t-b.t).map(e=>[fmt(e.t),e.t.toFixed(2).replace(".",","),q(tName(e.team)),q(evP(e).nr),q(evP(e).name),q(LBL[e.type]),q(e.note)].join(";"));
   dl(base()+".csv","text/csv;charset=utf-8","\ufeffZeit;Sekunden;Team;Nr;Spieler;Ereignis;Notiz\n"+rows.join("\n"));
 };
-$("#exJson").onclick=()=>dl(base()+".json","application/json",JSON.stringify({video:fileName,H:$("#nH").value,A:$("#nA").value,pool,events},null,2));
+function htmlExport(){
+  const rows=events.filter(e=>e.team==="H").map(e=>({e,p:evP(e),has:!!e.p}));
+  if(!rows.length){alert("Es gibt noch keine Ereignisse für "+tName("H")+".");return}
+  rows.sort((a,b)=>(a.has?0:1)-(b.has?0:1)||nrOf(a.p)-nrOf(b.p)||(a.p.name||"").localeCompare(b.p.name||"","de")||String(a.e.p).localeCompare(String(b.e.p))||a.e.t-b.e.t);
+  const title=tName("H")+" – Ereignisse"+(fileName?" – "+fileName:"");
+  const body=rows.map((r,i)=>{
+    const grp=i>0&&r.e.p!==rows[i-1].e.p;
+    return '<tr'+(grp?' class="grp"':'')+'><td class="n">'+mdEsc(r.p.nr!==""?String(r.p.nr):"")+'</td><td>'+mdEsc(r.p.name||(r.has?"":"–"))+'</td><td class="t">'+fmt(r.e.t)+'</td><td>'+mdEsc(LBL[r.e.type]||r.e.type)+'</td><td>'+mdEsc(r.e.note||"")+'</td></tr>';
+  }).join("\n");
+  const css='body{font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:#16202c;margin:24px;max-width:1000px}h1{font-size:20px;margin:0 0 4px}.m{color:#5d6b7c;margin:0 0 16px}table{border-collapse:collapse;width:100%}th,td{padding:6px 10px;border-bottom:1px solid #d5dce5;text-align:left;vertical-align:top}th{background:#eef1f5;border-bottom:2px solid #9aa7b6}td.n{text-align:right;font-variant-numeric:tabular-nums;width:3.5em}td.t{font-variant-numeric:tabular-nums;white-space:nowrap}tr.grp td{border-top:2px solid #9aa7b6}@media print{body{margin:0}tr{break-inside:avoid}}';
+  const doc='<!doctype html>\n<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+mdEsc(title)+'</title><style>'+css+'</style></head><body>\n<h1>'+mdEsc(title)+'</h1>\n<p class="m">'+new Date().toLocaleDateString("de-DE")+' · '+rows.length+' Ereignisse, sortiert nach Spieler und Zeit</p>\n<table><thead><tr><th>Nr</th><th>Spieler</th><th>Zeit</th><th>Ereignis</th><th>Notiz</th></tr></thead><tbody>\n'+body+'\n</tbody></table>\n</body></html>';
+  dl(base()+"_"+tName("H").replace(/[^\w\-äöüÄÖÜß]+/g,"_")+".html","text/html;charset=utf-8",doc);
+}
+$("#exHtml").onclick=htmlExport;
+$("#exJson").onclick=()=>dl(base()+".json","application/json",JSON.stringify({video:fileName,H:$("#nH").value,A:$("#nA").value,pool,events,notes:gameNotes},null,2));
 $("#imJson").onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   f.text().then(t=>{try{apply(JSON.parse(t));save()}catch(err){alert("Die JSON-Datei konnte nicht gelesen werden.")}});
@@ -473,9 +551,9 @@ function updScore(){
 let size=1;
 const wideMq=matchMedia("(min-width:901px)");
 function setSize(x){
-  size=Math.min(1.6,Math.max(0.5,Math.round(x*20)/20));
+  size=Math.min(2,Math.max(0.5,Math.round(x*20)/20));
   const wide=wideMq.matches;
-  $("main").style.gridTemplateColumns=wide?"minmax(0,"+(2.08*size).toFixed(2)+"fr) minmax(300px,1fr)":"";
+  $("main").style.gridTemplateColumns=wide?($("aside").hidden?"minmax(0,1fr)":"minmax(0,"+(2.08*size).toFixed(2)+"fr) minmax(250px,1fr)"):"";
   v.style.maxHeight=Math.min(95,80*size)+"vh";
   v.style.maxWidth=wide?"":Math.min(100,size*100)+"%";
   v.style.marginInline=wide?"":"auto";
@@ -518,7 +596,7 @@ async function jbCall(method,url,body){
 async function jbSave(){
   try{
     jbSt("Speichere …");
-    const data={video:fileName,H:$("#nH").value,A:$("#nA").value,pool,events};
+    const data={video:fileName,H:$("#nH").value,A:$("#nA").value,pool,events,notes:gameNotes};
     let id=$("#jbId").value.trim(),j;
     if(id)j=await jbCall("PUT",JB+"/"+encodeURIComponent(id),data);
     else{
@@ -550,6 +628,106 @@ $("#jbSave").onclick=jbSave;
 $("#jbLoad").onclick=jbLoad;
 $("#jbRemember").onchange=e=>{if(!e.target.checked){try{localStorage.removeItem("hva:jbkey")}catch(err){}}};
 
+// Spielnotizen (Markdown)
+let gameNotes="",gnMode="edit";
+const mdEsc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+function mdInline(t){
+  const codes=[];
+  t=mdEsc(t).replace(/`([^`]+)`/g,(_,c)=>{codes.push(c);return "\u0000"+(codes.length-1)+"\u0000"});
+  t=t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>")
+     .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g,"$1<em>$2</em>")
+     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+     .replace(/\[(\d{1,2}:\d{2}(?::\d{2})?)\]/g,'<button type="button" class="ts" data-t="$1">$1</button>');
+  return t.replace(/\u0000(\d+)\u0000/g,(_,i)=>"<code>"+codes[i]+"</code>");
+}
+function mdRender(src){
+  const out=[];let list=null,para=[],quote=[];
+  const flush=()=>{
+    if(para.length){out.push("<p>"+para.map(mdInline).join("<br>")+"</p>");para=[]}
+    if(quote.length){out.push("<blockquote>"+quote.map(mdInline).join("<br>")+"</blockquote>");quote=[]}
+    if(list){out.push("<"+list.t+">"+list.items.map(i=>"<li>"+mdInline(i)+"</li>").join("")+"</"+list.t+">");list=null}
+  };
+  for(const l of src.replace(/\r/g,"").split("\n")){
+    let m;
+    if(!l.trim()){flush();continue}
+    if(m=l.match(/^(#{1,4})\s+(.*)$/)){flush();const n=m[1].length+1;out.push("<h"+n+">"+mdInline(m[2])+"</h"+n+">");continue}
+    if(/^\s*([-*_])\1\1+\s*$/.test(l)){flush();out.push("<hr>");continue}
+    if(m=l.match(/^\s*[-*+]\s+(.*)$/)){if(!list||list.t!=="ul"){flush();list={t:"ul",items:[]}}list.items.push(m[1]);continue}
+    if(m=l.match(/^\s*\d+[.)]\s+(.*)$/)){if(!list||list.t!=="ol"){flush();list={t:"ol",items:[]}}list.items.push(m[1]);continue}
+    if(m=l.match(/^>\s?(.*)$/)){if(para.length||list)flush();quote.push(m[1]);continue}
+    if(list||quote.length)flush();
+    para.push(l);
+  }
+  flush();return out.join("");
+}
+function renderNotes(){
+  const view=gnMode==="view";
+  $("#gn").hidden=view;$("#gnTools").hidden=view;$("#gnPrev").hidden=!view;
+  $("#gnEdit").classList.toggle("on",!view);$("#gnView").classList.toggle("on",view);
+  if(view)$("#gnPrev").innerHTML=gameNotes.trim()?mdMarkup():'<p class="mute">Noch keine Notizen.</p>';
+}
+const mdMarkup=()=>mdRender(gameNotes);
+const tsFmt=t=>{const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=Math.floor(t%60);return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
+function gnChanged(){const t=$("#gn");gameNotes=t.value;save()}
+function gnWrap(a,b){const t=$("#gn"),s=t.selectionStart,e=t.selectionEnd;t.setRangeText(a+(t.value.slice(s,e)||"Text")+b,s,e,"select");t.focus();gnChanged()}
+function gnPrefix(p){const t=$("#gn"),v0=t.value,s=t.selectionStart,e=t.selectionEnd,ls=v0.lastIndexOf("\n",s-1)+1;t.setRangeText(v0.slice(ls,e).split("\n").map(l=>p+l).join("\n"),ls,e,"end");t.focus();gnChanged()}
+$("#gn").oninput=gnChanged;
+$("#gn").addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="b"){e.preventDefault();gnWrap("**","**")}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="i"){e.preventDefault();gnWrap("*","*")}
+});
+$("#gnB").onclick=()=>gnWrap("**","**");
+$("#gnI").onclick=()=>gnWrap("*","*");
+$("#gnH").onclick=()=>gnPrefix("## ");
+$("#gnL").onclick=()=>gnPrefix("- ");
+$("#gnT").onclick=()=>{const t=$("#gn");t.setRangeText("["+tsFmt(v.currentTime||0)+"] ",t.selectionStart,t.selectionEnd,"end");t.focus();gnChanged()};
+$("#gnEdit").onclick=()=>{gnMode="edit";renderNotes()};
+$("#gnView").onclick=()=>{gnMode="view";renderNotes()};
+$("#gnPrev").onclick=e=>{
+  const b=e.target.closest("button.ts");if(!b)return;
+  const sec=b.dataset.t.split(":").reduce((a,x)=>a*60+(+x),0);
+  v.currentTime=Math.max(0,sec-(+$("#lead").value||0));
+  const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});
+};
+
+// Ereignisliste ein-/ausblenden (blendet die ganze rechte Spalte aus)
+function setList(show){
+  $("aside").hidden=!show;
+  $("#toggleList").textContent=show?"Ereignisliste ausblenden":"Ereignisliste einblenden";
+  $("#toggleList").setAttribute("aria-pressed",String(!show));
+  setSize(size);
+  try{localStorage.setItem("hva:list",show?"1":"0")}catch(e){}
+}
+$("#toggleList").onclick=()=>setList($("aside").hidden);
+{let l="1";try{l=localStorage.getItem("hva:list")||"1"}catch(e){}setList(l!=="0")}
+
+// Spielerpool ein-/ausblenden
+function setPoolBox(show){
+  $("#poolBox").hidden=!show;
+  $("#togglePool").textContent=show?"Spielerpool ausblenden":"Spielerpool einblenden";
+  $("#togglePool").setAttribute("aria-pressed",String(!show));
+  try{localStorage.setItem("hva:poolvis",show?"1":"0")}catch(e){}
+}
+$("#togglePool").onclick=()=>setPoolBox($("#poolBox").hidden);
+{let l="1";try{l=localStorage.getItem("hva:poolvis")||"1"}catch(e){}setPoolBox(l!=="0")}
+
+// Vollbild
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function updFs(){
+  const on=!!fsEl();
+  $("#fsBtn").textContent=on?"Vollbild beenden":"Vollbild";
+  $("#fsBtn").setAttribute("aria-pressed",String(on));
+}
+$("#fsBtn").onclick=()=>{
+  const root=document.documentElement;
+  if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+  else{const f=root.requestFullscreen||root.webkitRequestFullscreen;if(f){const p=f.call(root);if(p&&p.catch)p.catch(()=>{})}}
+};
+document.addEventListener("fullscreenchange",updFs);
+document.addEventListener("webkitfullscreenchange",updFs);
+if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))$("#fsBtn").hidden=true;
+updFs();
+
 // Tastatur
 document.addEventListener("keydown",e=>{
   const tag=document.activeElement.tagName;
@@ -564,6 +742,7 @@ document.addEventListener("keydown",e=>{
   if(k==="arrowright"){e.preventDefault();e.shiftKey?skip(3):step(1);return}
   if(k==="arrowup"){e.preventDefault();speedStep(1);return}
   if(k==="arrowdown"){e.preventDefault();speedStep(-1);return}
+  if(k==="l"){e.preventDefault();setList($("aside").hidden);return}
   if(k==="+"||k==="-"){e.preventDefault();setSize(size+(k==="+"?0.1:-0.1));return}
   if(k==="1"||k==="2"){document.querySelector('input[name=team][value='+(k==="1"?"H":"A")+']').checked=true;onTeam();return}
   if(k==="n"){e.preventDefault();$("#note").focus();return}
